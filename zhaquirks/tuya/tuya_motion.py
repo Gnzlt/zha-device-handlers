@@ -298,6 +298,7 @@ base_tuya_motion = (
     .applies_to("_TZE204_xsm7l9xa", "TS0601")  # Added from z2m, not present prior
     .applies_to("_TZE200_sgpeacqp", "TS0601")  # Added from z2m, not present prior
     .applies_to("_TZE204_fwondbzy", "TS0601")  # Added from z2m, not present prior
+    .applies_to("_TZE200_y8jijhba", "TS0601")  # Added from z2m, not present prior
     .tuya_dp(
         dp_id=1,
         ep_attribute=TuyaOccupancySensing.ep_attribute,
@@ -1607,6 +1608,41 @@ base_tuya_motion = (
         unit=UnitOfLength.CENTIMETERS,
         translation_key="breath_detection_max",
         fallback_name="Breath detection max",
+    )
+    .skip_configuration()
+    .add_to_registry()
+)
+
+# --- Additional enum for devices that only expose 30s/60s hold time ---
+class TuyaPirTimeShort(t.enum8):
+    """Tuya PIR hold/exist time (short set)."""
+    _30_seconds = 0x00
+    _60_seconds = 0x01
+
+# _TZE284_debczeci — TS0601 PIR presence sensor (battery + sensitivity + hold time)
+(
+    TuyaQuirkBuilder("_TZE284_debczeci", "TS0601")
+    .tuya_dp(
+        dp_id=1,
+        ep_attribute=TuyaOccupancySensing.ep_attribute,
+        attribute_name=OccupancySensing.AttributeDefs.occupancy.name,
+        converter=lambda x: x == 0,
+    )
+    .adds(TuyaOccupancySensing)
+    .tuya_battery(dp_id=4)
+    .tuya_enum(
+        dp_id=9,
+        attribute_name="pir_sensitivity",
+        enum_class=TuyaSensitivityMode,
+        translation_key="pir_sensitivity",
+        fallback_name="PIR sensitivity",
+    )
+    .tuya_enum(
+        dp_id=10,
+        attribute_name="pir_time",
+        enum_class=TuyaPirTimeShort,
+        translation_key="pir_time",
+        fallback_name="Hold time",
     )
     .skip_configuration()
     .add_to_registry()
